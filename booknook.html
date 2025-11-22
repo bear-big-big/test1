@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookNook - 线上图书推荐平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 模拟数据库数据（对应之前设计的表结构）
+        const categories = [
+            { id: "1", name: "Fiction", slug: "fiction", description: "虚构文学作品" },
+            { id: "2", name: "Science Fiction", slug: "science-fiction", description: "科幻小说" },
+            { id: "3", name: "Mystery", slug: "mystery", description: "悬疑推理" },
+            { id: "4", name: "Self-help", slug: "self-help", description: "自助成长" }
+        ];
+
+        const books = [
+            { 
+                id: "1", 
+                title: "The Great Gatsby", 
+                author: "F. Scott Fitzgerald", 
+                cover_image_url: "https://images-na.ssl-images-amazon.com/images/I/51vv75oglyL._SX326_BO1,204,203,200_.jpg",
+                description: "《了不起的盖茨比》讲述了一个关于财富、爱情和美国梦的悲剧故事，深刻揭示了20世纪20年代美国社会的浮华与空虚。",
+                category_id: "1",
+                rating: 4.2
+            },
+            { 
+                id: "2", 
+                title: "Dune", 
+                author: "Frank Herbert", 
+                cover_image_url: "https://m.media-amazon.com/images/I/81v8XHDIQAL._AC_UF1000,1000_QL80_.jpg",
+                description: "《沙丘》是科幻文学的经典之作，讲述了遥远未来的星际争霸，融合了政治、宗教、生态等多重主题。",
+                category_id: "2",
+                rating: 4.5
+            },
+            { 
+                id: "3", 
+                title: "The Da Vinci Code", 
+                author: "Dan Brown", 
+                cover_image_url: "https://images-na.ssl-images-amazon.com/images/I/81r2FVfX2BL.jpg",
+                description: "《达芬奇密码》是一部引人入胜的悬疑小说，围绕宗教符号和艺术谜题展开惊心动魄的探险。",
+                category_id: "3",
+                rating: 4.0
+            },
+            { 
+                id: "4", 
+                title: "Atomic Habits", 
+                author: "James Clear", 
+                cover_image_url: "https://m.media-amazon.com/images/I/81wgcld4wxL._AC_UF1000,1000_QL80_.jpg",
+                description: "《原子习惯》提供了一套实用的方法，帮助你培养好习惯、戒除坏习惯，实现1%的微小改变带来的巨大成果。",
+                category_id: "4",
+                rating: 4.7
+            }
+        ];
+
+        // 获取分类名称
+        function getCategoryName(categoryId) {
+            const category = categories.find(c => c.id === categoryId);
+            return category ? category.name : "Unknown";
+        }
+
+        // 页面加载完成后渲染内容
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCategories();
+            renderBooks();
+        });
+
+        // 渲染分类导航
+        function renderCategories() {
+            const categoryContainer = document.getElementById('category-container');
+            categories.forEach(category => {
+                const categoryElement = document.createElement('a');
+                categoryElement.href = `#${category.slug}`;
+                categoryElement.className = "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 mx-1 my-1 inline-block";
+                categoryElement.textContent = category.name;
+                categoryContainer.appendChild(categoryElement);
+            });
+        }
+
+        // 渲染图书列表
+        function renderBooks() {
+            const bookContainer = document.getElementById('book-container');
+            books.forEach(book => {
+                const bookCard = document.createElement('div');
+                bookCard.className = "bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow m-4 w-64";
+                
+                bookCard.innerHTML = `
+                    <div class="aspect-[2/3] overflow-hidden">
+                        <img src="${book.cover_image_url}" alt="${book.title}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">${book.title}</h3>
+                        <p class="text-gray-600 mb-2">by ${book.author}</p>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 mr-2">
+                                ${Array(5).fill().map((_, i) => 
+                                    `<i class="fa fa-star ${i < Math.round(book.rating) ? 'text-yellow-400' : 'text-gray-300'}"></i>`
+                                ).join('')}
+                            </div>
+                            <span class="text-sm text-gray-600">${book.rating}</span>
+                        </div>
+                        <span class="bg-gray-200 px-2 py-1 rounded-full text-xs">
+                            ${getCategoryName(book.category_id)}
+                        </span>
+                        <button onclick="showBookDetails('${book.id}')" 
+                                class="mt-3 bg-blue-500 text-white px-3 py-1 rounded text-sm">
+                            查看详情
+                        </button>
+                    </div>
+                `;
+                
+                bookContainer.appendChild(bookCard);
+            });
+        }
+
+        // 显示图书详情
+        function showBookDetails(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const modal = document.getElementById('book-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalContent.innerHTML = `
+                <span class="close-button" onclick="closeModal()">&times;</span>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <img src="${book.cover_image_url}" alt="${book.title}" 
+                             class="w-full h-auto rounded-lg shadow-lg">
+                    </div>
+                    <div class="md:col-span-2">
+                        <h2 class="text-2xl font-bold mb-2">${book.title}</h2>
+                        <p class="text-lg text-gray-600 mb-3">by ${book.author}</p>
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-yellow-400 mr-2">
+                                ${Array(5).fill().map((_, i) => 
+                                    `<i class="fa fa-star ${i < Math.round(book.rating) ? 'text-yellow-400' : 'text-gray-300'}"></i>`
+                                ).join('')}
+                            </div>
+                            <span class="text-gray-600">${book.rating}/5</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="bg-gray-200 px-3 py-1 rounded-full text-sm">
+                                ${getCategoryName(book.category_id)}
+                            </span>
+                        </div>
+                        <div class="prose max-w-none">
+                            <h3>简介</h3>
+                            <p>${book.description}</p>
+                        </div>
+                        <button onclick="addToBookshelf('${book.id}')" 
+                                class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                            <i class="fa fa-bookmark"></i> 添加到书架
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = "block";
+        }
+
+        // 关闭详情弹窗
+        function closeModal() {
+            document.getElementById('book-modal').style.display = "none";
+        }
+
+        // 添加到书架功能
+        function addToBookshelf(bookId) {
+            const book = books.find(b => b.id === bookId);
+            alert(`已将《${book.title}》添加到你的书架！`);
+        }
+    </script>
+    <style>
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 8px;
+        }
+        
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-button:hover {
+            color: black;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- 导航栏 -->
+    <header class="bg-blue-700 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">BookNook</h1>
+            <nav>
+                <a href="#" class="px-3 py-2 hover:text-blue-200">首页</a>
+                <a href="#categories" class="px-3 py-2 hover:text-blue-200">分类</a>
+                <a href="#books" class="px-3 py-2 hover:text-blue-200">图书</a>
+                <a href="#bookshelf" class="px-3 py-2 hover:text-blue-200">我的书架</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 英雄区 -->
+    <section class="bg-blue-600 text-white py-16 px-4">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-4">发现你的下一本好书</h2>
+            <p class="text-xl mb-8">探索精选图书，记录你的阅读旅程</p>
+            <div class="max-w-md mx-auto">
+                <input type="text" placeholder="搜索图书、作者或分类..." 
+                       class="w-full px-4 py-3 rounded-l-lg focus:outline-none">
+                <button class="bg-yellow-500 text-gray-800 px-4 py-3 rounded-r-lg font-bold hover:bg-yellow-400">
+                    搜索
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分类区域 -->
+    <section id="categories" class="py-12 px-4">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold mb-6 text-center">浏览分类</h2>
+            <div id="category-container" class="flex flex-wrap justify-center">
+                <!-- 分类由JS动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 图书展示区域 -->
+    <section id="books" class="py-12 px-4 bg-white">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold mb-8 text-center">热门图书</h2>
+            <div id="book-container" class="flex flex-wrap justify-center">
+                <!-- 图书卡片由JS动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 我的书架区域 -->
+    <section id="bookshelf" class="py-12 px-4 bg-gray-50">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6">我的书架</h2>
+            <p class="text-gray-600 mb-8">登录后查看你的收藏图书</p>
+            <button class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+                <i class="fa fa-sign-in mr-2"></i> 登录/注册
+            </button>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8 px-4">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2025 BookNook - 线上图书推荐平台</p>
+        </div>
+    </footer>
+
+    <!-- 图书详情弹窗 -->
+    <div id="book-modal" class="modal">
+        <div id="modal-content" class="modal-content">
+            <!-- 详情内容由JS动态生成 -->
+        </div>
+    </div>
+</body>
+</html>
